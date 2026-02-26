@@ -9,14 +9,33 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
+
+    /** 
+     * users structure
+     * Gemini ha dicho
+
+* * Campo	Tipo	Descripción
+* * id	BigIncrements	Identificador único.
+* * name	String	Nombre completo del usuario.
+* * email	String (Unique)	Correo electrónico para el login.
+* * password	String	Hash de la contraseña.
+* * role	Enum / String	admin, encargado, operador.
+* * is_active	Boolean	Para desactivar usuarios sin borrar su historial de movimientos.
+* * remember_token	String	Para sesiones persistentes.
+* * timestamps	Timestamps	created_at y updated_at.
+     * 
+     * 
+    */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
+            $table->id()->startWith(10001);
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->enum('role', ['admin', 'encargado', 'operador'])->default('operador');
+            $table->boolean('is_active')->default(true);
             $table->rememberToken();
             $table->timestamps();
         });

@@ -1,0 +1,729 @@
+{
+	"info": {
+		"_postman_id": "m3-stock-mvp-v1",
+		"name": "M3 Stock API - MVP v1",
+		"description": "Colección para la API M3 Stock (MVP Fase 1).\n\n**Uso:**\n1. Ejecuta **Login** (o Register) y guarda el token.\n2. El token se guarda automáticamente en la variable `token` tras un login correcto.\n3. Las rutas bajo v1 usan ese token en `Authorization: Bearer {{token}}`.\n\nVariables de colección:\n- `base_url`: http://localhost:8000/api\n- `token`: se rellena al hacer login",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000/api"
+		},
+		{
+			"key": "token",
+			"value": ""
+		},
+		{
+			"key": "category_id",
+			"value": "1"
+		},
+		{
+			"key": "material_id",
+			"value": "1"
+		},
+		{
+			"key": "project_id",
+			"value": "1"
+		},
+		{
+			"key": "movement_id",
+			"value": "1"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Juan Pérez\",\n    \"email\": \"juan@example.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/register",
+							"host": ["{{base_url}}"],
+							"path": ["register"]
+						},
+						"description": "Registra un nuevo usuario. Devuelve user y token (201)."
+					}
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const json = pm.response.json();",
+									"    if (json.token) {",
+									"        pm.collectionVariables.set('token', json.token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"juan@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": ["{{base_url}}"],
+							"path": ["login"]
+						},
+						"description": "Inicio de sesión. Guarda el token en la variable de colección automáticamente (200)."
+					}
+				},
+				{
+					"name": "Me",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/me",
+							"host": ["{{base_url}}"],
+							"path": ["me"]
+						},
+						"description": "Obtiene el usuario autenticado (200)."
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/logout",
+							"host": ["{{base_url}}"],
+							"path": ["logout"]
+						},
+						"description": "Cierra sesión y revoca el token (200)."
+					}
+				},
+				{
+					"name": "Verify Token",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/verify-token",
+							"host": ["{{base_url}}"],
+							"path": ["verify-token"]
+						},
+						"description": "Verifica que el token sea válido (200)."
+					}
+				}
+			]
+		},
+		{
+			"name": "v1 - Inventario",
+			"item": [
+				{
+					"name": "Resumen inventario",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/inventory/summary",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "inventory", "summary"]
+						},
+						"description": "Valor total del inventario y lista de materiales críticos (stock < mínimo)."
+					}
+				}
+			]
+		},
+		{
+			"name": "v1 - Categorías",
+			"item": [
+				{
+					"name": "Listar categorías",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/categories?page=1&per_page=15&active=1",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "categories"],
+							"query": [
+								{"key": "page", "value": "1"},
+								{"key": "per_page", "value": "15"},
+								{"key": "active", "value": "1", "description": "Solo activas"}
+							]
+						},
+						"description": "Listado paginado. Query: page, per_page, active."
+					}
+				},
+				{
+					"name": "Ver categoría",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/categories/{{category_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "categories", "{{category_id}}"]
+						},
+						"description": "Obtiene una categoría por ID."
+					}
+				},
+				{
+					"name": "Crear categoría",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Construcción\",\n    \"description\": \"Materiales de construcción\",\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/categories",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "categories"]
+						},
+						"description": "Solo admin. Crea una categoría (201)."
+					}
+				},
+				{
+					"name": "Actualizar categoría",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Construcción y acabados\",\n    \"description\": \"Actualizado\",\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/categories/{{category_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "categories", "{{category_id}}"]
+						},
+						"description": "Solo admin. Actualiza una categoría (200)."
+					}
+				},
+				{
+					"name": "Eliminar categoría",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/categories/{{category_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "categories", "{{category_id}}"]
+						},
+						"description": "Solo admin. Elimina una categoría (204)."
+					}
+				}
+			]
+		},
+		{
+			"name": "v1 - Materiales",
+			"item": [
+				{
+					"name": "Listar materiales",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/materials?page=1&per_page=15&critical=0&active=1",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "materials"],
+							"query": [
+								{"key": "page", "value": "1"},
+								{"key": "per_page", "value": "15"},
+								{"key": "category_id", "value": "", "disabled": true},
+								{"key": "critical", "value": "1", "description": "Solo críticos"},
+								{"key": "active", "value": "1"},
+								{"key": "search", "value": "", "disabled": true}
+							]
+						},
+						"description": "Listado paginado. Query: page, per_page, category_id, critical, active, search."
+					}
+				},
+				{
+					"name": "Materiales críticos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/materials?critical=1",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "materials"],
+							"query": [
+								{"key": "critical", "value": "1"}
+							]
+						},
+						"description": "Solo materiales con stock < mínimo."
+					}
+				},
+				{
+					"name": "Ver material",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/materials/{{material_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "materials", "{{material_id}}"]
+						},
+						"description": "Obtiene un material por ID."
+					}
+				},
+				{
+					"name": "Crear material",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sku\": \"MAT-001\",\n    \"name\": \"Cemento gris\",\n    \"description\": \"Bolsa 50 kg\",\n    \"category_id\": 1,\n    \"unit\": \"bolsa\",\n    \"price\": 12.50,\n    \"stock\": 100,\n    \"min_stock\": 20,\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/materials",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "materials"]
+						},
+						"description": "Solo admin. Crea un material (201)."
+					}
+				},
+				{
+					"name": "Actualizar material",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Cemento gris 50kg\",\n    \"stock\": 95,\n    \"min_stock\": 25\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/materials/{{material_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "materials", "{{material_id}}"]
+						},
+						"description": "Solo admin. Actualiza un material (200)."
+					}
+				},
+				{
+					"name": "Eliminar material",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/materials/{{material_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "materials", "{{material_id}}"]
+						},
+						"description": "Solo admin. Elimina un material (204)."
+					}
+				}
+			]
+		},
+		{
+			"name": "v1 - Proyectos",
+			"item": [
+				{
+					"name": "Listar proyectos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/projects?page=1&per_page=15&status=activo&active=1",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "projects"],
+							"query": [
+								{"key": "page", "value": "1"},
+								{"key": "per_page", "value": "15"},
+								{"key": "status", "value": "activo", "description": "activo|pausado|finalizado"},
+								{"key": "active", "value": "1"}
+							]
+						},
+						"description": "Listado paginado. Query: page, per_page, status, active."
+					}
+				},
+				{
+					"name": "Ver proyecto",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/projects/{{project_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "projects", "{{project_id}}"]
+						},
+						"description": "Obtiene un proyecto por ID."
+					}
+				},
+				{
+					"name": "Crear proyecto",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Obra Norte\",\n    \"description\": \"Edificio residencial\",\n    \"status\": \"activo\",\n    \"budget\": 50000.00,\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/projects",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "projects"]
+						},
+						"description": "Admin o encargado. Crea un proyecto (201)."
+					}
+				},
+				{
+					"name": "Actualizar proyecto",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Obra Norte - Fase 2\",\n    \"status\": \"pausado\",\n    \"budget\": 55000.00\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/projects/{{project_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "projects", "{{project_id}}"]
+						},
+						"description": "Admin o encargado. Actualiza un proyecto (200)."
+					}
+				},
+				{
+					"name": "Eliminar proyecto",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/projects/{{project_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "projects", "{{project_id}}"]
+						},
+						"description": "Solo admin. Elimina un proyecto (204)."
+					}
+				}
+			]
+		},
+		{
+			"name": "v1 - Movimientos",
+			"item": [
+				{
+					"name": "Listar movimientos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/movements?page=1&per_page=15",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "movements"],
+							"query": [
+								{"key": "page", "value": "1"},
+								{"key": "per_page", "value": "15"},
+								{"key": "type", "value": "", "disabled": true, "description": "entrada|salida|transferencia|ajuste"},
+								{"key": "material_id", "value": "", "disabled": true},
+								{"key": "project_id", "value": "", "disabled": true},
+								{"key": "from_date", "value": "", "disabled": true},
+								{"key": "to_date", "value": "", "disabled": true}
+							]
+						},
+						"description": "Listado paginado. Query: type, material_id, project_id, from_date, to_date."
+					}
+				},
+				{
+					"name": "Ver movimiento",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/v1/movements/{{movement_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "movements", "{{movement_id}}"]
+						},
+						"description": "Obtiene un movimiento por ID."
+					}
+				},
+				{
+					"name": "Registrar entrada",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"entrada\",\n    \"material_id\": 1,\n    \"quantity\": 50,\n    \"unit_cost\": 12.50,\n    \"note\": \"Recepción proveedor X\",\n    \"movement_date\": \"2026-02-25\",\n    \"project_id\": null\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/movements",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "movements"]
+						},
+						"description": "Entrada: quantity > 0. Actualiza stock del material (201)."
+					}
+				},
+				{
+					"name": "Registrar salida",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"salida\",\n    \"material_id\": 1,\n    \"quantity\": -10,\n    \"note\": \"Salida para obra\",\n    \"movement_date\": \"2026-02-25\",\n    \"project_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/movements",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "movements"]
+						},
+						"description": "Salida: quantity < 0. No puede superar stock actual."
+					}
+				},
+				{
+					"name": "Registrar transferencia",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"transferencia\",\n    \"material_id\": 1,\n    \"quantity\": -20,\n    \"note\": \"Transferencia a obra Norte\",\n    \"movement_date\": \"2026-02-25\",\n    \"project_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/movements",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "movements"]
+						},
+						"description": "Transferencia a obra: quantity < 0, project_id opcional."
+					}
+				},
+				{
+					"name": "Registrar ajuste",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"type\": \"ajuste\",\n    \"material_id\": 1,\n    \"quantity\": 5,\n    \"note\": \"Ajuste por inventario físico\",\n    \"movement_date\": \"2026-02-25\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v1/movements",
+							"host": ["{{base_url}}"],
+							"path": ["v1", "movements"]
+						},
+						"description": "Ajuste: quantity positivo aumenta stock, negativo disminuye (respetando stock >= 0)."
+					}
+				}
+			]
+		}
+	]
+}

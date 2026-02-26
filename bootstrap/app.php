@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Middleware aliases
         $middleware->alias([
             'auth.token' => \App\Http\Middleware\AuthenticateWithToken::class,
+            'user.active' => \App\Http\Middleware\EnsureUserActive::class,
+            'role' => \App\Http\Middleware\CheckRole::class,
         ]);
         
         // Aplicar ForceJsonResponse a todas las rutas API
